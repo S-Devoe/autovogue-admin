@@ -47,7 +47,7 @@ New staff are invited from Settings, Staff. The first two super admins are creat
 
 ```
 src/routes/            file routes; _app.tsx guards every signed-in screen
-src/routes/_app/       overview, verification (incl. name changes), bookings, money,
+src/routes/_app/       overview, my vendors (relationship managers), verification (incl. name changes), bookings, money,
                        disputes, people (users, vendors, waitlist), listings, trust, reports,
                        comms (email campaigns, push campaigns), settings
                        (platform, approvals, staff, roles, audit, content,
@@ -248,6 +248,28 @@ Switch the reply box to **Internal note** to leave a sticky note for the team, l
 ### Tickets close on their own
 
 If we are waiting on the user or vendor (**Awaiting reply**) and they don't write back for **7 days**, the ticket closes by itself. They are told, just like when a person closes it.
+
+## Relationship managers
+
+Some vendors ask AutoVogue to run their bookings for them. A relationship manager (RM) is the AutoVogue staff member who does that.
+
+### Assigning one
+
+1. In **Settings > Staff**, give the staff member the **Relationship manager** role (it holds `vendors.manage` and `audit.view_own`).
+2. Open the vendor in **People > Vendors**. Staff with `vendors.assign_rm` (Operations and super admins) pick the RM in the **Relationship manager** panel and click **Assign** (or **Change**, or **Remove**).
+3. The vendor gets an in-app notification and an email saying who their RM is. Changing or removing an RM ends any vendor dashboard session the old RM had open for that vendor.
+
+### My vendors
+
+RMs get a **My vendors** page: each vendor they manage, with cars, bookings awaiting approval (also the sidebar badge), trips starting in the next 24 hours and active trips. **Manage as vendor** opens that vendor's dashboard in a new tab. Booking emails sent to the RM link to `/my-vendors/<vendor>?next=<page>`, which opens the right booking in one click.
+
+### How it stays safe
+
+- Opening a vendor needs a fresh authenticator code (`vendors.manage` is a sensitive permission).
+- Admin gets a one-time code from the API and passes it to the vendor dashboard in the address fragment (never sent to a server log). The code works once and only for 60 seconds. Admin never stores it.
+- The vendor dashboard swaps the code for its own RM session: 4 hours, never renewed. It also ends when the RM signs out, when their admin session ends, or as soon as they are unassigned, deactivated or lose the role.
+- The RM is signed in as themselves, not as the vendor. They can run bookings, cars and chats, but they can't withdraw or move money out, change the payout bank account, submit verification or delete the account.
+- Every RM action in the vendor dashboard is written to the admin audit log (actions starting with `vendor.manage`), along with assigning and removing RMs (`vendor.relationship_manager.assign` and `.remove`).
 
 ## Rules for contributors
 

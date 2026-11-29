@@ -1,5 +1,5 @@
 import {
-  Banknote, BadgeCheck, ChartColumn, CalendarRange, Car, Gauge, Gavel, LifeBuoy, Megaphone, Settings2, ShieldAlert, Users,
+  Banknote, BadgeCheck, ChartColumn, CalendarRange, Car, Gauge, Gavel, Handshake, LifeBuoy, Megaphone, Settings2, ShieldAlert, Users,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -24,6 +24,8 @@ export interface NavChild {
 /** Sidebar sections (PRD section 4). */
 export const NAV: NavItem[] = [
   { label: 'Overview', to: '/', icon: Gauge },
+  // Relationship managers. Badge: bookings awaiting approval across my vendors, from /platform/my-vendors.
+  { label: 'My vendors', to: '/my-vendors', icon: Handshake, perms: ['vendors.manage'], badge: 'my_vendors' },
   {
     label: 'Verification', to: '/verification/users', icon: BadgeCheck, perms: ['verifications.view'], badge: 'verification',
     children: [

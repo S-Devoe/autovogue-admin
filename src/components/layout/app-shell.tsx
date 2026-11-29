@@ -14,6 +14,7 @@ import { NAV, type NavItem } from './nav'
 import { useCan } from '@/hooks/use-can'
 import { useAttention } from '@/services/overview/overview.api'
 import { useSupportCounts } from '@/services/support/support.api'
+import { totalOf, useMyVendors } from '@/services/relationship/relationship.api'
 import { authApi } from '@/services/auth/auth.api'
 import { APP_ENV } from '@/lib/env'
 import { cn } from '@/lib/utils'
@@ -32,7 +33,9 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
   const { pathname } = useLocation()
   const { data: attention } = useAttention()
   const { data: support } = useSupportCounts(can('support.view'))
-  const badgeOf = (key?: string) => (key === 'support' ? support?.unassigned : key ? attention?.badges[key] : undefined)
+  const { data: myVendors } = useMyVendors(can('vendors.manage'))
+  const badgeOf = (key?: string) =>
+    key === 'support' ? support?.unassigned : key === 'my_vendors' ? totalOf(myVendors, 'awaitingApproval') : key ? attention?.badges[key] : undefined
   const visible = (i: { perms?: string[] }) => !i.perms || can(...i.perms)
   const counts = Object.fromEntries((attention?.items ?? []).map((i) => [i.key, i.count]))
 

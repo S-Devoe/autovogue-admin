@@ -8,6 +8,7 @@ import { AuditTrail, NotesPanel } from '@/components/common/record-panel'
 import { AccountActions } from '@/components/people/account-actions'
 import { DeletedBanner } from '@/components/people/deleted-banner'
 import { DocsTable } from '@/components/people/docs-table'
+import { RelationshipManagerPanel } from '@/components/relationship/manager-panel'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -179,6 +180,7 @@ function Vendor() {
           </Tabs>
         </div>
         <div className="grid content-start gap-5">
+          <RelationshipManagerPanel tenantId={id} vendorName={t.name || 'This vendor'} deleted={!!t.deletedAt} />
           {can('commission.propose') && (
             <Panel title="Commission" description="Overrides need a second approver and apply to bookings created after approval.">
               <p className="font-display text-2xl font-semibold">{t.commissionBps ? bps(t.commissionBps) : 'Default'}</p>

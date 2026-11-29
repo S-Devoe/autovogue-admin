@@ -91,6 +91,12 @@ export const API_ENDPOINTS = {
   waitlistInvite: (id: string) => `platform/waitlist/${id}/invite`,
   settlementDecision: (id: string) => `platform/tenants/${id}/settlement/decision`,
 
+  // Relationship managers
+  RELATIONSHIP_MANAGERS: 'platform/relationship-managers',
+  vendorManager: (tenantId: string) => `platform/tenants/${tenantId}/relationship-manager`,
+  MY_VENDORS: 'platform/my-vendors',
+  myVendorSession: (tenantId: string) => `platform/my-vendors/${tenantId}/session`,
+
   // Listings and reviews
   VEHICLES: 'platform/vehicles',
   VEHICLE_STATS: 'platform/vehicles/stats',

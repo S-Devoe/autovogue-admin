@@ -29,6 +29,8 @@ import { Route as AppMoneyPayoutsRouteImport } from './routes/_app/money/payouts
 import { Route as AppMoneyReconciliationRouteImport } from './routes/_app/money/reconciliation'
 import { Route as AppMoneyRefundsRouteImport } from './routes/_app/money/refunds'
 import { Route as AppMoneyWalletsRouteImport } from './routes/_app/money/wallets'
+import { Route as AppMyVendorsIndexRouteImport } from './routes/_app/my-vendors/index'
+import { Route as AppMyVendorsTenantIdRouteImport } from './routes/_app/my-vendors/$tenantId'
 import { Route as AppPeopleWaitlistRouteImport } from './routes/_app/people/waitlist'
 import { Route as AppReportsIndexRouteImport } from './routes/_app/reports/index'
 import { Route as AppSettingsAccessReviewRouteImport } from './routes/_app/settings/access-review'
@@ -157,6 +159,16 @@ const AppMoneyRefundsRoute = AppMoneyRefundsRouteImport.update({
 const AppMoneyWalletsRoute = AppMoneyWalletsRouteImport.update({
   id: '/money/wallets',
   path: '/money/wallets',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMyVendorsIndexRoute = AppMyVendorsIndexRouteImport.update({
+  id: '/my-vendors/',
+  path: '/my-vendors/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppMyVendorsTenantIdRoute = AppMyVendorsTenantIdRouteImport.update({
+  id: '/my-vendors/$tenantId',
+  path: '/my-vendors/$tenantId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppPeopleWaitlistRoute = AppPeopleWaitlistRouteImport.update({
@@ -329,6 +341,7 @@ export interface FileRoutesByFullPath {
   '/money/reconciliation': typeof AppMoneyReconciliationRoute
   '/money/refunds': typeof AppMoneyRefundsRoute
   '/money/wallets': typeof AppMoneyWalletsRoute
+  '/my-vendors/$tenantId': typeof AppMyVendorsTenantIdRoute
   '/people/waitlist': typeof AppPeopleWaitlistRoute
   '/settings/access-review': typeof AppSettingsAccessReviewRoute
   '/settings/account': typeof AppSettingsAccountRoute
@@ -348,6 +361,7 @@ export interface FileRoutesByFullPath {
   '/bookings/': typeof AppBookingsIndexRoute
   '/disputes/': typeof AppDisputesIndexRoute
   '/listings/': typeof AppListingsIndexRoute
+  '/my-vendors/': typeof AppMyVendorsIndexRoute
   '/reports/': typeof AppReportsIndexRoute
   '/support/': typeof AppSupportIndexRoute
   '/comms/$channel/$id': typeof AppCommsChannelIdRoute
@@ -380,6 +394,7 @@ export interface FileRoutesByTo {
   '/money/reconciliation': typeof AppMoneyReconciliationRoute
   '/money/refunds': typeof AppMoneyRefundsRoute
   '/money/wallets': typeof AppMoneyWalletsRoute
+  '/my-vendors/$tenantId': typeof AppMyVendorsTenantIdRoute
   '/people/waitlist': typeof AppPeopleWaitlistRoute
   '/settings/access-review': typeof AppSettingsAccessReviewRoute
   '/settings/account': typeof AppSettingsAccountRoute
@@ -399,6 +414,7 @@ export interface FileRoutesByTo {
   '/bookings': typeof AppBookingsIndexRoute
   '/disputes': typeof AppDisputesIndexRoute
   '/listings': typeof AppListingsIndexRoute
+  '/my-vendors': typeof AppMyVendorsIndexRoute
   '/reports': typeof AppReportsIndexRoute
   '/support': typeof AppSupportIndexRoute
   '/comms/$channel/$id': typeof AppCommsChannelIdRoute
@@ -433,6 +449,7 @@ export interface FileRoutesById {
   '/_app/money/reconciliation': typeof AppMoneyReconciliationRoute
   '/_app/money/refunds': typeof AppMoneyRefundsRoute
   '/_app/money/wallets': typeof AppMoneyWalletsRoute
+  '/_app/my-vendors/$tenantId': typeof AppMyVendorsTenantIdRoute
   '/_app/people/waitlist': typeof AppPeopleWaitlistRoute
   '/_app/settings/access-review': typeof AppSettingsAccessReviewRoute
   '/_app/settings/account': typeof AppSettingsAccountRoute
@@ -452,6 +469,7 @@ export interface FileRoutesById {
   '/_app/bookings/': typeof AppBookingsIndexRoute
   '/_app/disputes/': typeof AppDisputesIndexRoute
   '/_app/listings/': typeof AppListingsIndexRoute
+  '/_app/my-vendors/': typeof AppMyVendorsIndexRoute
   '/_app/reports/': typeof AppReportsIndexRoute
   '/_app/support/': typeof AppSupportIndexRoute
   '/_app/comms/$channel/$id': typeof AppCommsChannelIdRoute
@@ -486,6 +504,7 @@ export interface FileRouteTypes {
     | '/money/reconciliation'
     | '/money/refunds'
     | '/money/wallets'
+    | '/my-vendors/$tenantId'
     | '/people/waitlist'
     | '/settings/access-review'
     | '/settings/account'
@@ -505,6 +524,7 @@ export interface FileRouteTypes {
     | '/bookings/'
     | '/disputes/'
     | '/listings/'
+    | '/my-vendors/'
     | '/reports/'
     | '/support/'
     | '/comms/$channel/$id'
@@ -537,6 +557,7 @@ export interface FileRouteTypes {
     | '/money/reconciliation'
     | '/money/refunds'
     | '/money/wallets'
+    | '/my-vendors/$tenantId'
     | '/people/waitlist'
     | '/settings/access-review'
     | '/settings/account'
@@ -556,6 +577,7 @@ export interface FileRouteTypes {
     | '/bookings'
     | '/disputes'
     | '/listings'
+    | '/my-vendors'
     | '/reports'
     | '/support'
     | '/comms/$channel/$id'
@@ -589,6 +611,7 @@ export interface FileRouteTypes {
     | '/_app/money/reconciliation'
     | '/_app/money/refunds'
     | '/_app/money/wallets'
+    | '/_app/my-vendors/$tenantId'
     | '/_app/people/waitlist'
     | '/_app/settings/access-review'
     | '/_app/settings/account'
@@ -608,6 +631,7 @@ export interface FileRouteTypes {
     | '/_app/bookings/'
     | '/_app/disputes/'
     | '/_app/listings/'
+    | '/_app/my-vendors/'
     | '/_app/reports/'
     | '/_app/support/'
     | '/_app/comms/$channel/$id'
@@ -772,6 +796,20 @@ declare module '@tanstack/react-router' {
       path: '/money/wallets'
       fullPath: '/money/wallets'
       preLoaderRoute: typeof AppMoneyWalletsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/my-vendors/': {
+      id: '/_app/my-vendors/'
+      path: '/my-vendors'
+      fullPath: '/my-vendors/'
+      preLoaderRoute: typeof AppMyVendorsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/my-vendors/$tenantId': {
+      id: '/_app/my-vendors/$tenantId'
+      path: '/my-vendors/$tenantId'
+      fullPath: '/my-vendors/$tenantId'
+      preLoaderRoute: typeof AppMyVendorsTenantIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/people/waitlist': {
@@ -1000,6 +1038,7 @@ interface AppRouteChildren {
   AppMoneyReconciliationRoute: typeof AppMoneyReconciliationRoute
   AppMoneyRefundsRoute: typeof AppMoneyRefundsRoute
   AppMoneyWalletsRoute: typeof AppMoneyWalletsRoute
+  AppMyVendorsTenantIdRoute: typeof AppMyVendorsTenantIdRoute
   AppPeopleWaitlistRoute: typeof AppPeopleWaitlistRoute
   AppSettingsAccessReviewRoute: typeof AppSettingsAccessReviewRoute
   AppSettingsAccountRoute: typeof AppSettingsAccountRoute
@@ -1019,6 +1058,7 @@ interface AppRouteChildren {
   AppBookingsIndexRoute: typeof AppBookingsIndexRoute
   AppDisputesIndexRoute: typeof AppDisputesIndexRoute
   AppListingsIndexRoute: typeof AppListingsIndexRoute
+  AppMyVendorsIndexRoute: typeof AppMyVendorsIndexRoute
   AppReportsIndexRoute: typeof AppReportsIndexRoute
   AppSupportIndexRoute: typeof AppSupportIndexRoute
   AppCommsChannelIdRoute: typeof AppCommsChannelIdRoute
@@ -1048,6 +1088,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppMoneyReconciliationRoute: AppMoneyReconciliationRoute,
   AppMoneyRefundsRoute: AppMoneyRefundsRoute,
   AppMoneyWalletsRoute: AppMoneyWalletsRoute,
+  AppMyVendorsTenantIdRoute: AppMyVendorsTenantIdRoute,
   AppPeopleWaitlistRoute: AppPeopleWaitlistRoute,
   AppSettingsAccessReviewRoute: AppSettingsAccessReviewRoute,
   AppSettingsAccountRoute: AppSettingsAccountRoute,
@@ -1067,6 +1108,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBookingsIndexRoute: AppBookingsIndexRoute,
   AppDisputesIndexRoute: AppDisputesIndexRoute,
   AppListingsIndexRoute: AppListingsIndexRoute,
+  AppMyVendorsIndexRoute: AppMyVendorsIndexRoute,
   AppReportsIndexRoute: AppReportsIndexRoute,
   AppSupportIndexRoute: AppSupportIndexRoute,
   AppCommsChannelIdRoute: AppCommsChannelIdRoute,

@@ -62,4 +62,7 @@ export const QUERY_KEYS = {
   SUPPORT_TICKET: 'SupportTicket',
   SUPPORT_COUNTS: 'SupportCounts',
   SUPPORT_ASSIGNEES: 'SupportAssignees',
+  RM_CANDIDATES: 'RmCandidates',
+  VENDOR_MANAGER: 'VendorManager',
+  MY_VENDORS: 'MyVendors',
 } as const
