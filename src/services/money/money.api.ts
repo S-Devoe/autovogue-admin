@@ -155,6 +155,83 @@ export const useWalletFreeze = () =>
     invalidate: [[QUERY_KEYS.WALLET], [QUERY_KEYS.USER]],
   })
 
+export interface VendorWalletRow {
+  tenantId: string
+  tenantType: string
+  tenantStatus: string
+  deletedAt: string | null
+  name: string
+  balanceKobo: number
+  /** active | frozen | none (no wallet until the first earning) */
+  walletStatus: string
+  heldKobo: number
+  withdrawingKobo: number
+  lastMovementAt: string | null
+}
+
+export interface VendorWalletTotals {
+  balanceKobo: number
+  withMoney: number
+  frozen: number
+  heldKobo: number
+  withdrawingKobo: number
+}
+
+export const useVendorWallets = (f: { q?: string; view?: string }) =>
+  useInfiniteQuery({
+    queryKey: [QUERY_KEYS.VENDOR_WALLETS, f],
+    queryFn: ({ pageParam }: { pageParam: string }) =>
+      get<{ totals: VendorWalletTotals; page: Paged<VendorWalletRow> }>(API_ENDPOINTS.VENDOR_WALLETS, { ...f, cursor: pageParam, limit: 10 })
+        .then((r): Paged<VendorWalletRow> & { totals: VendorWalletTotals } => ({ ...r.page, totals: r.totals })),
+    initialPageParam: '',
+    getNextPageParam: (p: Paged<VendorWalletRow> & { totals: VendorWalletTotals }) => p.nextCursor || undefined,
+  })
+
+export interface HeldBooking {
+  id: string
+  status: string
+  fundState: string
+  startTime: string
+  endTime: string
+  vendorPayoutKobo: number
+  make: string
+  model: string
+}
+
+export interface VendorWalletDetail {
+  tenantId: string
+  wallet: {
+    id: string
+    balanceKobo: number
+    status: string
+    frozenAt?: string
+    freezeReason?: string
+    pinSet: boolean
+    pinLocked: boolean
+    createdAt: string
+  } | null
+  payoutAccount: { bankName?: string; accountNumber?: string; accountName?: string }
+  held: { heldKobo: number; heldCount: number; disputedKobo: number; disputedCount: number }
+  heldBookings: HeldBooking[]
+  totals: { earnedKobo: number; withdrawnKobo: number; withdrawingKobo: number; withdrawingCount: number; failedWithdrawals: number }
+  transactions: WalletTx[]
+  nextCursor?: string
+}
+
+/** One vendor's wallet. Transactions page with "Load more". */
+export const useVendorWallet = (tenantId: string) =>
+  useInfiniteQuery({
+    queryKey: [QUERY_KEYS.VENDOR_WALLET, tenantId],
+    queryFn: ({ pageParam }: { pageParam: string }) => get<VendorWalletDetail>(API_ENDPOINTS.vendorWallet(tenantId), { cursor: pageParam, limit: 20 }),
+    initialPageParam: '',
+    getNextPageParam: (p: VendorWalletDetail) => p.nextCursor || undefined,
+  })
+
+export const useVendorWalletFreeze = () =>
+  useAdminMutation((v: { tenantId: string; freeze: boolean; reason: string }) => send('post', API_ENDPOINTS.vendorWalletAction(v.tenantId, v.freeze ? 'freeze' : 'unfreeze'), { reason: v.reason }), {
+    invalidate: [[QUERY_KEYS.VENDOR_WALLET], [QUERY_KEYS.VENDOR_WALLETS], [QUERY_KEYS.TENANT]],
+  })
+
 export interface LedgerRow {
   tenantId: string
   vendorName: string

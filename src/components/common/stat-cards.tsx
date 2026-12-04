@@ -5,6 +5,8 @@ export interface StatCardItem {
   key: string
   label: string
   value?: number
+  /** Shown instead of the raw number (for example a naira amount). */
+  display?: React.ReactNode
   /** Small line under the number. */
   sub?: string
   /** Colour the number when it is not zero. */
@@ -43,7 +45,7 @@ export function StatCards({ items, loading }: { items: StatCardItem[]; loading?:
                   c.value ? (c.tone === 'danger' ? 'text-danger' : c.tone === 'warning' ? 'text-warning' : '') : '',
                 )}
               >
-                {c.value ?? '-'}
+                {c.display ?? c.value ?? '-'}
               </p>
             )}
             {c.sub && <p className="mt-0.5 text-xs text-muted-foreground">{c.sub}</p>}

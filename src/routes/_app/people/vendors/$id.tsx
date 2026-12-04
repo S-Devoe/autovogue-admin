@@ -9,6 +9,7 @@ import { AccountActions } from '@/components/people/account-actions'
 import { DeletedBanner } from '@/components/people/deleted-banner'
 import { DocsTable } from '@/components/people/docs-table'
 import { RelationshipManagerPanel } from '@/components/relationship/manager-panel'
+import { VendorWalletView } from '@/components/money/vendor-wallet-view'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -90,6 +91,7 @@ function Vendor() {
               <TabsTrigger value="staff">Staff and drivers</TabsTrigger>
               <TabsTrigger value="bookings">Bookings</TabsTrigger>
               <TabsTrigger value="payouts">Payouts</TabsTrigger>
+              {can('wallets.view') && <TabsTrigger value="wallet">Wallet</TabsTrigger>}
             </TabsList>
             <TabsContent value="docs"><Panel flush><DocsTable docs={q.data.documents} targetType="tenant_document" /></Panel></TabsContent>
             <TabsContent value="cars">
@@ -177,6 +179,9 @@ function Vendor() {
                 </Table>
               </Panel>
             </TabsContent>
+            {can('wallets.view') && (
+              <TabsContent value="wallet"><VendorWalletView tenantId={id} vendorName={t.name || 'This vendor'} /></TabsContent>
+            )}
           </Tabs>
         </div>
         <div className="grid content-start gap-5">

@@ -53,6 +53,8 @@ export interface TimelineItem {
   at: string
   source: 'event' | 'payment' | 'payment_check'
   type: string
+  /** Plain-English heading from the API (falls back to the raw type). */
+  title?: string
   actorId?: string
   actorType?: string
   amountKobo?: number

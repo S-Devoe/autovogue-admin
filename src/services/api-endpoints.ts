@@ -61,6 +61,9 @@ export const API_ENDPOINTS = {
   resolveMismatch: (id: string) => `platform/reconciliation/mismatches/${id}/resolve`,
   wallet: (userId: string) => `platform/wallets/${userId}`,
   walletAction: (userId: string, action: 'freeze' | 'unfreeze') => `platform/wallets/${userId}/${action}`,
+  VENDOR_WALLETS: 'platform/vendor-wallets',
+  vendorWallet: (tenantId: string) => `platform/vendor-wallets/${tenantId}`,
+  vendorWalletAction: (tenantId: string, action: 'freeze' | 'unfreeze') => `platform/vendor-wallets/${tenantId}/${action}`,
   LEDGER: 'platform/ledger',
   PLATFORM_BALANCES: 'platform/money/balances',
 

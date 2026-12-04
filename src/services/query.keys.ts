@@ -21,6 +21,8 @@ export const QUERY_KEYS = {
   RECON_RUNS: 'ReconRuns',
   RECON_MISMATCHES: 'ReconMismatches',
   WALLET: 'Wallet',
+  VENDOR_WALLETS: 'VendorWallets',
+  VENDOR_WALLET: 'VendorWallet',
   LEDGER: 'Ledger',
   PLATFORM_BALANCES: 'PlatformBalances',
   DISPUTES: 'Disputes',

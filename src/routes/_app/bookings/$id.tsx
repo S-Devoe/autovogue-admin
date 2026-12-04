@@ -52,17 +52,18 @@ function BookingDetail() {
   const { booking: b, timeline, refundableKobo, refundedKobo } = q.data
   const paid = b.fundState === 'HELD' || b.fundState === 'HELD_DISPUTED'
   const unpaid = b.status === 'PENDING_PAYMENT' || b.status === 'PAYMENT_FAILED'
+  const paymentFailed = b.status === 'PAYMENT_FAILED'
   const close = () => setDialog(null)
 
   return (
     <>
       <PageHeader
         crumbs={[{ label: 'Bookings', to: '/bookings' }]}
-        title={<span className="flex flex-wrap items-center gap-3">{b.vehicleName} <StatusPill value={b.status} /> <StatusPill value={b.fundState} /></span>}
+        title={<span className="flex flex-wrap items-center gap-3">{b.vehicleName} <StatusPill value={b.status} />{!unpaid && <StatusPill value={b.fundState} label={FUND_LABEL[b.fundState]} />}</span>}
         description={<>Booking <Mono>{bookingRef(b.id)}</Mono> · {titleCase(b.serviceType)} · {dateTime(b.startTime)} to {dateTime(b.endTime)} WAT</>}
         actions={
           <>
-            {can('bookings.recheck_payment') && (unpaid || b.fundState === 'PENDING') && (
+            {can('bookings.recheck_payment') && !paymentFailed && (unpaid || b.fundState === 'PENDING') && (
               <Button variant="outline" onClick={() => recheck.mutate(id)} disabled={recheck.isPending}><RefreshCw className={cn(recheck.isPending && 'animate-spin')} /> Re-check payment</Button>
             )}
             {can('bookings.confirm_pickup') && b.status === 'ACTIVE' && !b.pickupConfirmedAt && (
@@ -73,12 +74,21 @@ function BookingDetail() {
             {can('payouts.release') && b.payoutHeldAt && <Button variant="outline" onClick={() => setDialog('release')}><PlayCircle /> Release hold</Button>}
             {can('disbursements.create') && b.fundState === 'HELD' && !b.payoutHeldAt && !b.disputeStatus && <Button variant="outline" onClick={() => setDialog('disburse')}><Banknote /> Pay vendor now</Button>}
             {(can('bookings.cancel_unpaid') && !paid) || (can('bookings.cancel_paid') && paid)
-              ? !['COMPLETED', 'CANCELLED'].includes(b.status) && <Button variant="outline" className="text-danger" onClick={() => { setRefundMode(paid ? 'policy' : 'none'); setDialog('cancel') }}><Ban /> Cancel booking</Button>
+              ? !['COMPLETED', 'CANCELLED', 'PAYMENT_FAILED'].includes(b.status) && <Button variant="outline" className="text-danger" onClick={() => { setRefundMode(paid ? 'policy' : 'none'); setDialog('cancel') }}><Ban /> Cancel booking</Button>
               : null}
           </>
         }
       />
 
+      {paymentFailed && (
+        <div className="rise mb-5 rounded-xl border bg-muted/40 px-4 py-3 text-sm">
+          <p className="font-semibold">The user never paid for this booking</p>
+          <p className="mt-0.5 text-muted-foreground">
+            We checked with Paystack {q.data.paymentChecks || 3} times over 24 hours and the payment never arrived, so the booking was closed and the car was freed for those dates.
+            No money was taken, nothing is owed to the vendor and there is nothing to refund. No action is needed.
+          </p>
+        </div>
+      )}
       {b.payoutHeldAt && (
         <div className="rise mb-5 rounded-xl border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-warning">
           <b>Payout on hold</b> since {dateTime(b.payoutHeldAt)}{b.payoutHoldReason && `: ${b.payoutHoldReason}`}. The scheduler won't pay this vendor until it is released.
@@ -139,9 +149,9 @@ function BookingDetail() {
               <Line k="Fuel" v={naira(b.fuelAmountKobo)} />
               <Line k="Caution fee" v={naira(b.cautionFeeKobo)} />
               <Line k="Commission (all)" v={naira(b.totalCommissionKobo)} />
-              <Line k="User paid" v={naira(b.totalInvoiceKobo)} strong />
-              <Line k="Vendor payout" v={naira(b.vendorPayoutKobo)} />
-              <Line k="AutoVogue net" v={naira(b.autovogueNetKobo)} />
+              <Line k={unpaid ? 'Invoice total (not paid)' : 'User paid'} v={naira(b.totalInvoiceKobo)} strong />
+              <Line k={unpaid ? 'Vendor payout (not owed)' : 'Vendor payout'} v={<span className={cn(paymentFailed && 'text-muted-foreground line-through')}>{naira(b.vendorPayoutKobo)}</span>} />
+              <Line k={unpaid ? 'AutoVogue net (not earned)' : 'AutoVogue net'} v={<span className={cn(paymentFailed && 'text-muted-foreground line-through')}>{naira(b.autovogueNetKobo)}</span>} />
               <Line k="Refunded so far" v={naira(refundedKobo)} />
               <Line k="Payout due" v={dateTime(b.payoutEligibleAt)} />
               <Line k="Payout released" v={dateTime(b.payoutReleasedAt)} />
@@ -236,6 +246,12 @@ function Line({ k, v, strong }: { k: string; v: React.ReactNode; strong?: boolea
   )
 }
 
+/** Money state in words staff use. */
+const FUND_LABEL: Record<string, string> = {
+  PENDING: 'Waiting for payment', HELD: 'Money held', HELD_DISPUTED: 'Held: in dispute', RELEASING: 'Paying vendor',
+  RELEASED: 'Vendor paid', PARTIALLY_RELEASED: 'Vendor partly paid', REFUNDED: 'Refunded', EXPIRED: 'Not paid', FAILED: 'Payout failed',
+}
+
 const ICON: Record<TimelineItem['source'], React.ReactNode> = {
   event: <CircleDollarSign className="size-3.5" />,
   payment: <Banknote className="size-3.5" />,
@@ -243,7 +259,7 @@ const ICON: Record<TimelineItem['source'], React.ReactNode> = {
 }
 
 function TimelineRow({ t, last }: { t: TimelineItem; last: boolean }) {
-  const bad = /fail|reversed|expired/i.test(t.type + (t.detail ?? ''))
+  const bad = /fail|reversed|expired|not paid|voided/i.test(t.type + (t.title ?? ''))
   return (
     <li className="relative flex gap-3 pb-5">
       {!last && <span className="absolute left-[13px] top-7 h-[calc(100%-1.25rem)] w-px bg-border" />}
@@ -252,7 +268,7 @@ function TimelineRow({ t, last }: { t: TimelineItem; last: boolean }) {
       </span>
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
-          {titleCase(t.type.replace(/\./g, ' '))}
+          {t.title || titleCase(t.type.replace(/\./g, ' '))}
           {t.amountKobo != null && <span className="font-semibold tabular">{naira(t.amountKobo)}</span>}
           {t.fundState && <Pill tone="neutral" dot={false}>{titleCase(t.fundState)}</Pill>}
         </p>
